@@ -21,7 +21,9 @@ if (NOT raylib_FOUND) # If there's none, fetch and build raylib
     FetchContent_Populate(raylib)
     set(BUILD_EXAMPLES OFF CACHE BOOL "" FORCE) # don't build the supplied examples
     if(NOT APPLE)
-      set(PLATFORM DRM)
+      set(PLATFORM "DRM" CACHE STRING "" FORCE)
+      set(OPENGL_gles2_LIBRARY /usr/lib/arm-linux-gnueabihf/libGLESv2.so CACHE STRING "" FORCE)
+      set(OPENGL_egl_LIBRARY /usr/lib/arm-linux-gnueabihf/libEGL.so CACHE STRING "" FORCE)
     endif()
     add_subdirectory(${raylib_SOURCE_DIR} ${raylib_BINARY_DIR})
   endif()
@@ -35,5 +37,3 @@ include_directories(${OpenCV_INCLUDE_DIRS})
 include_directories(${OSCPACK_INCLUDE_DIRS})
 
 add_subdirectory(src)
-
-

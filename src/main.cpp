@@ -211,7 +211,7 @@ int main(void)
             currentPosition = 0;
         }
 
-	    if (IsMouseButtonPressed(1))
+	    if (IsMouseButtonPressed(1) || IsKeyPressed(KEY_C))
 	    {
 		    calibrate = !calibrate;
 		    capture.setCalibrate(calibrate);
@@ -289,6 +289,11 @@ int main(void)
             displayImages[loadingImage].data = (void*)displayMat[loadingImage].data;
             readImages[loadingImage].data = (void*)readMat[loadingImage].data;
             textures[loadingImage] = LoadTextureFromImage(displayImages[loadingImage]);
+
+            // In calibrate mode we want to display the newest captured frame immediately.
+            if(calibrate){
+                currentImage = loadingImage;
+            }
             
             if(mode == playMode_static){
                 currentImage = nextImage;
@@ -445,9 +450,7 @@ std::string getCurrentExePath(){
     }
     return std::filesystem::path(path).parent_path().string() + "/../..";
 #elif defined(__linux__)
-    char buff[FILENAME_MAX];
-    std::filesystem::path p = std::filesystem::canonical("/proc/self/exe");
-    return p.parent_path().string() + "/..";
+    return ASSET_BASE_DIR;
 #endif
 return "";
 }

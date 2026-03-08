@@ -74,9 +74,12 @@ cv::Mat& imageCapture::getFrame(){
 }
 
 void imageCapture::getAndProcessImage(cv::Mat &dispMat, cv::Mat &readMat){
-    for(int i = 0; i < 5; i++) capture.grab();
+    // Discard stale buffered frames from V4L2 before retrieving
+    for(int i = 0; i < 5; i++) {
+        capture.grab();
+    }
+
     bool captured = capture.retrieve(colorFrame);
-//    bool captured = capture.retrieve(capturedFrame);
     if(!captured){
         std::cout << "ERROR! Frame not captured" << std::endl;
     }
