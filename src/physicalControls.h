@@ -27,9 +27,19 @@ public:
     void drawGui();
     
     float getSpeed(){return speedValue;};
-    int getTranspose(){return transposeValue;};
+    int getTranspose(){
+        int v = transposeValue + transposeKeyOffset;
+        if(v > 12) v = 12;
+        if(v < -12) v = -12;
+        return v;
+    };
     int getScale(){return scale;};
     int getMode(){return mode;};
+    void toggleMode(){
+        mode = !mode;
+        modeToggle = mode;
+        modeToggle_prevState = mode;
+    }
     bool isCapturePressed(){
         if(capture){
             capture = false;
@@ -50,6 +60,7 @@ public:
         return captureHold;
     }
     
+    bool keyboardModeOverride = false;
     bool isFreezeHold(){
         return freezeHold;
     }
@@ -87,6 +98,7 @@ private:
     bool freezeHold;
     
     int transposeLastValue;
+    int transposeKeyOffset;
 
     std::unique_ptr<UdpListeningReceiveSocket, std::function<void(UdpListeningReceiveSocket*)>> listenSocket;
     std::thread listenThread;

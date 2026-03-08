@@ -36,6 +36,7 @@ physicalControls::physicalControls(){
     //Useful Values
     speedValue = 4;
     transposeValue = 0;
+    transposeKeyOffset = 0;
     scale = 0;
     mode = false;
     capture = false;
@@ -51,7 +52,7 @@ physicalControls::physicalControls(){
     modeMessageTimer = 0;
 
 
-    myFont = LoadFontEx("../assets/FuturaStd-Heavy.otf", 30, 0, 250);
+    myFont = LoadFontEx(ASSET_BASE_DIR "/assets/FuturaStd-Heavy.otf", 30, 0, 250);
 
     //Create Socket
     UdpListeningReceiveSocket *socket = nullptr;
@@ -81,9 +82,9 @@ void physicalControls::readValues(){
 	if(captureButton && !captureButton_prevState) capture = true;
 
 #ifndef MODE_BUTTON_FIX
-        mode = modeToggle;
+        if(!keyboardModeOverride) mode = modeToggle;
 #endif
-        freeze = freezeButton;
+        if(!keyboardModeOverride) freeze = freezeButton;
 
         if(scaleButton && !scaleButton_prevState){
 	       	scale = ((scale +1) % 6);
@@ -102,7 +103,7 @@ void physicalControls::readValues(){
 	}
 
 	//TODO: FIRMWARE V2
-	if(modeToggle != modeToggle_prevState){
+	if(!keyboardModeOverride && modeToggle != modeToggle_prevState){
 #ifdef MODE_BUTTON_FIX
 		if(modeToggle){
 			mode = !mode;
@@ -121,16 +122,79 @@ void physicalControls::readValues(){
 #endif
 	}
 
+    // Keyboard emulation (fallback when physical controls are unavailable)
+    if(IsKeyPressed(KEY_K)){
+        keyboardModeOverride = !keyboardModeOverride;
+        if(keyboardModeOverride){
+            freeze = false;
+            speedValue = MIDTIME; // reset to default speed
+        }
+        modeMessageTimer = 60;
+        modeMessage = keyboardModeOverride ? "KEYBOARD MODE ON" : "KEYBOARD MODE OFF";
+    }
+    if(IsKeyPressed(KEY_M) && keyboardModeOverride){
+        toggleMode();
+        modeMessageTimer = 60;
+        modeMessage = mode ? "MODE: DINAMIC" : "MODE: ESTATIC";
+    }
+    if(IsKeyPressed(KEY_F) && keyboardModeOverride){
+        freeze = !freeze;
+    }
+    if(IsKeyPressed(KEY_LEFT) && keyboardModeOverride){
+        speedValue = fmin(speedValue * 1.5f, MAXTIME);
+        transposeMessageTimer = 60;
+        transposeMessage = "VELOCITAT PANTALLA: " + std::to_string((int)speedValue) + "s";
+    }
+    if(IsKeyPressed(KEY_RIGHT) && keyboardModeOverride){
+        speedValue = fmax(speedValue / 1.5f, MINTIME);
+        transposeMessageTimer = 60;
+        transposeMessage = "VELOCITAT PANTALLA: " + std::to_string((int)speedValue) + "s";
+    }
+    if(IsKeyPressed(KEY_ENTER)){
+        capture = true;
+    }
+    if(IsKeyPressed(KEY_SPACE)){
+        scale = ((scale + 1) % 6);
+        scaleMessageTimer = 60;
+        std::string m = "ESCALA: ";
+        switch(scale){
+            case 0: m+="MICROTONAL"; break;
+            case 1: m+="CROMATICA"; break;
+            case 2: m+="MAJOR"; break;
+            case 3: m+="PENTATONICA"; break;
+            case 4: m+="HIRAJOSHI"; break;
+            case 5: m+="TO SENCER"; break;
+            default: m+="none"; break;
+        }
+        scaleMessage = m;
+    }
+    if(IsKeyPressed(KEY_UP)){        int effective = transposeValue + transposeKeyOffset + 1;
+        if(effective <= 12){
+            transposeKeyOffset++;
+            transposeMessageTimer = 60;
+            transposeMessage = "TRANSPOSICIO: " + std::to_string(effective);
+        }
+    }
+    if(IsKeyPressed(KEY_DOWN)){
+        int effective = transposeValue + transposeKeyOffset - 1;
+        if(effective >= -12){
+            transposeKeyOffset--;
+            transposeMessageTimer = 60;
+            transposeMessage = "TRANSPOSICIO: " + std::to_string(effective);
+        }
+    }
 
 	modeToggle_prevState = modeToggle;
 	captureButton_prevState = captureButton;
 	scaleButton_prevState = scaleButton;
 
     //TODO:
-    if(speedKnob < MIDVAL){
-        speedValue = (MAXTIME - MIDTIME) * pow(((float)speedKnob/MIDVAL)-1, 2) + MIDTIME;
-    }else{
-        speedValue = -(MIDTIME - MINTIME) * pow(((float)speedKnob/MIDVAL)-1, 2) + MIDTIME;
+    if(!keyboardModeOverride){
+        if(speedKnob < MIDVAL){
+            speedValue = (MAXTIME - MIDTIME) * pow(((float)speedKnob/MIDVAL)-1, 2) + MIDTIME;
+        }else{
+            speedValue = -(MIDTIME - MINTIME) * pow(((float)speedKnob/MIDVAL)-1, 2) + MIDTIME;
+        }
     }
     transposeValue = (int)((((float)transposeKnob / (MAXVAL))) * 25) - 12;
     

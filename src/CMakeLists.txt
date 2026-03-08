@@ -7,7 +7,7 @@ else()
 endif()
 
 # Set output directory for executable
-set_target_properties(Sonograf PROPERTIES RUNTIME_OUTPUT_DIRECTORY "/usr/bin")
+set_target_properties(Sonograf PROPERTIES RUNTIME_OUTPUT_DIRECTORY "/usr/local/bin")
 set_target_properties(Sonograf PROPERTIES OUTPUT_NAME "sonograf")
 
 #if(NOT APPLE)
@@ -20,7 +20,7 @@ target_link_libraries(${PROJECT_NAME} oscpack)
 
 target_compile_definitions(Sonograf PRIVATE ASSET_BASE_DIR="/etc/sonograf")
 
-install(TARGETS Sonograf DESTINATION /usr/bin)
+install(TARGETS Sonograf DESTINATION /usr/local/bin)
 install(DIRECTORY ${CMAKE_SOURCE_DIR}/assets/ DESTINATION /etc/sonograf/assets)
 install(CODE "
     file(MAKE_DIRECTORY \"\$ENV{DESTDIR}/etc/sonograf/assets\")
