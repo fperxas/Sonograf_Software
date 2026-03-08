@@ -261,6 +261,8 @@ int main(void)
            if(!controls.isFreezePressed() && !paused)
                currentPosition += (GetFrameTime() * screenWidth) / controls.getSpeed();
            
+           currentPosition += controls.getPositionNudge() * (GetFrameTime() * screenWidth) / 2.0f;
+           
            if(currentPosition >= screenWidth){
                currentPosition -= screenWidth;
                if(mode == playMode_dynamic){
@@ -269,6 +271,7 @@ int main(void)
                standbyImage = (standbyImage+1) % NUM_IMAGES;
                }
            }
+           if(currentPosition < 0) currentPosition += screenWidth;
            
            currentScaleSize = supercollider.getScaleSize(controls.getScale());
            

@@ -16,6 +16,7 @@
 #define MINTIME 0.1f
 #define MIDTIME 4.0f
 #define MAXTIME 48.0f
+#define DFLTTIME 12.0f
 
 physicalControls::physicalControls(){
     //TODO: Revisar Botons init
@@ -127,7 +128,7 @@ void physicalControls::readValues(){
         keyboardModeOverride = !keyboardModeOverride;
         if(keyboardModeOverride){
             freeze = false;
-            speedValue = MIDTIME; // reset to default speed
+            speedValue = DFLTTIME; // reset to default speed
         }
         modeMessageTimer = 60;
         modeMessage = keyboardModeOverride ? "KEYBOARD MODE ON" : "KEYBOARD MODE OFF";
@@ -137,23 +138,28 @@ void physicalControls::readValues(){
         modeMessageTimer = 60;
         modeMessage = mode ? "MODE: DINAMIC" : "MODE: ESTATIC";
     }
-    if(IsKeyPressed(KEY_F) && keyboardModeOverride){
+    if(IsKeyPressed(KEY_SPACE) && keyboardModeOverride){
         freeze = !freeze;
+        modeMessageTimer = 60;
+        transposeMessage = freeze ? "CONGELAT" : "MOVIMENT";
     }
-    if(IsKeyPressed(KEY_LEFT) && keyboardModeOverride){
+    if(IsKeyPressed(KEY_Q) && keyboardModeOverride){
         speedValue = fmin(speedValue * 1.5f, MAXTIME);
         transposeMessageTimer = 60;
         transposeMessage = "VELOCITAT PANTALLA: " + std::to_string((int)speedValue) + "s";
     }
-    if(IsKeyPressed(KEY_RIGHT) && keyboardModeOverride){
+    if(IsKeyPressed(KEY_W) && keyboardModeOverride){
         speedValue = fmax(speedValue / 1.5f, MINTIME);
         transposeMessageTimer = 60;
         transposeMessage = "VELOCITAT PANTALLA: " + std::to_string((int)speedValue) + "s";
     }
+    positionNudge = 0;
+    if(IsKeyDown(KEY_LEFT) && keyboardModeOverride) positionNudge = -1;
+    if(IsKeyDown(KEY_RIGHT) && keyboardModeOverride) positionNudge = 1;
     if(IsKeyPressed(KEY_ENTER)){
         capture = true;
     }
-    if(IsKeyPressed(KEY_SPACE)){
+    if(IsKeyPressed(KEY_E)){
         scale = ((scale + 1) % 6);
         scaleMessageTimer = 60;
         std::string m = "ESCALA: ";

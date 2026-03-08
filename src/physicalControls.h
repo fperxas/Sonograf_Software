@@ -33,6 +33,7 @@ public:
         if(v < -12) v = -12;
         return v;
     };
+    int getPositionNudge(){return positionNudge;};
     int getScale(){return scale;};
     int getMode(){return mode;};
     void toggleMode(){
@@ -61,6 +62,7 @@ public:
     }
     
     bool keyboardModeOverride = false;
+    int positionNudge = 0;
     bool isFreezeHold(){
         return freezeHold;
     }
